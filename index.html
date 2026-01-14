@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- SEO & GitHub Social Preview -->
+    <title>Physik-Quiz: Halbwertszeit | Autor: Fehling</title>
+    <meta name="description" content="Interaktives Physik-Quiz zum Thema radioaktiver Zerfall und Halbwertszeit im IQB-Stil.">
+    <meta property="og:title" content="Physik-Quiz: Halbwertszeit">
+    <meta property="og:description" content="Fachkompetenz-Check für den Physikunterricht.">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow: hidden; /* Verhindert Scrolling auf dem iPad */
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.7rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            width: 95vw;
+            max-width: 1050px;
+            height: 75vh;
+            max-height: 600px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.1, 0.7, 1.0, 0.1);
+        }
+
+        .question-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-box h2 {
+            font-size: 1.3rem;
+            line-height: 1.4;
+            margin-top: 0;
+            color: var(--secondary-color);
+            border-left: 6px solid var(--accent-color);
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 80px;
+            color: var(--primary-color);
+        }
+
+        /* Aktiver Zustand für Touch-Geräte */
+        .option-btn:active {
+            transform: scale(0.98);
+            background-color: #e9ecef;
+        }
+
+        .option-btn.correct {
+            background-color: var(--success-color) !important;
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--error-color) !important;
+            color: white;
+            border-color: var(--error-color);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            height: 24px;
+            font-size: 1.1rem;
+        }
+
+        /* Zusammenfassungs-Ansicht */
+        #summary-view {
+            display: none;
+            overflow-y: auto;
+            width: 100%;
+            padding: 5px;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .summary-table th {
+            background-color: #f2f2f2;
+        }
+
+        .screenshot-info {
+            background: #e1f5fe;
+            color: #01579b;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #95a5a6;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        /* Versteckt das Footer-Element beim Screenshot-View für mehr Platz */
+        .hide-footer footer {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Physik-Check: Radioaktivität & Halbwertszeit</h1>
+</header>
+
+<main>
+    <div class="quiz-container" id="quiz-container">
+        <div class="progress-bar" id="progress-bar-container">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div id="question-view">
+            <div class="question-box">
+                <h2 id="question-text">Lade Frage...</h2>
+                <div class="options-grid" id="options-container"></div>
+            </div>
+            <div class="feedback" id="feedback-text"></div>
+        </div>
+
+        <div id="summary-view">
+            <div class="screenshot-info">
+                📸 Quiz beendet! Bitte erstelle jetzt einen Screenshot für deine Unterlagen.
+            </div>
+            <div class="summary-header">
+                <h2 style="margin:0; font-size: 1.2rem;">Protokoll: Zerfallsgesetz</h2>
+                <span style="font-weight:bold;">Autor: Fehling</span>
+            </div>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">#</th>
+                        <th>Wissenschaftliche Fragestellung</th>
+                        <th style="width: 35%">Fachlich korrekte Antwort</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+            </table>
+            <div style="margin-top: 15px; text-align: right; font-size: 0.75rem; color: #7f8c8d;">
+                Themenbereich: Kernphysik | Modul: Stochastik des Zerfalls
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer id="app-footer">
+    Entwickelt für den Physikunterricht | Autor: Fehling | Gehostet auf GitHub
+</footer>
+
+<script>
+    const questions = [
+        {
+            question: "Im Würfelmodell entspricht das Fallen eines 'X' dem Zerfall eines Kerns. Was lässt sich über den Zeitpunkt des Umkippens eines einzelnen, spezifischen Würfels aussagen?",
+            options: [
+                "Er wird genau nach 6 Runden umfallen.",
+                "Der Zeitpunkt ist rein zufällig und nicht exakt vorhersagbar.",
+                "Er fällt erst um, wenn die Hälfte der anderen Würfel weg ist.",
+                "Man kann den Zeitpunkt berechnen, wenn man die Wurfkraft kennt."
+            ],
+            answer: 1
+        },
+        {
+            question: "Das Gesetz der Halbwertszeit ist eine statistische Aussage. Wann verliert dieses physikalische Modell an Vorhersagekraft?",
+            options: [
+                "Wenn die Probe auf eine sehr kleine Anzahl an Kernen geschrumpft ist.",
+                "Wenn die Temperatur der Probe stark erhöht wird.",
+                "Wenn die Atome in einem Vakuum gelagert werden.",
+                "Sobald mehr als drei Halbwertszeiten vergangen sind."
+            ],
+            answer: 0
+        },
+        {
+            question: "Warum bleibt das Verhältnis von C14 zu C12 in einem lebenden Organismus konstant, obwohl C14 ständig zerfällt?",
+            options: [
+                "Weil radioaktive Kerne in lebenden Zellen nicht zerfallen können.",
+                "Weil der Organismus durch Stoffwechsel ständig neuen Kohlenstoff aus der Atmosphäre nachliefert.",
+                "Weil die Halbwertszeit in biologischem Gewebe viel länger ist.",
+                "Weil Stickstoff-14 im Körper sofort wieder in C14 umgewandelt wird."
+            ],
+            answer: 1
+        },
+        {
+            question: "Betrachte eine Zerfallskurve (Menge über Zeit). Wie verändert sich die Steigung der Kurve im Verlauf mehrerer Halbwertszeiten?",
+            options: [
+                "Die Steigung bleibt konstant (linearer Verlauf).",
+                "Die Steigung wird immer steiler, da der Zerfall sich beschleunigt.",
+                "Die Steigung wird immer flacher, da pro Zeiteinheit immer weniger Kerne zerfallen.",
+                "Die Steigung ist null, da die Halbwertszeit eine Konstante ist."
+            ],
+            answer: 2
+        },
+        {
+            question: "In einem Experiment wird eine Wismut-212-Probe von 100 mg auf 400 mg vervierfacht. Wie wirkt sich diese Massenänderung auf die Halbwertszeit (60 min) aus?",
+            options: [
+                "Die Halbwertszeit vervierfacht sich auf 240 Minuten.",
+                "Die Halbwertszeit sinkt auf 15 Minuten.",
+                "Die Halbwertszeit bleibt bei 60 Minuten, da sie stoffspezifisch ist.",
+                "Die Probe hat dann gar keine feste Halbwertszeit mehr."
+            ],
+            answer: 2
+        },
+        {
+            question: "Ein instabiler C14-Kern wandelt sich beim Zerfall in einen stabilen Stickstoff-14-Kern um. Was geschieht dabei mit der Gesamtanzahl der Atomkerne (Nukleonen) in der Probe?",
+            options: [
+                "Die Gesamtzahl der Kerne nimmt ständig ab.",
+                "Die Gesamtzahl der Kerne bleibt gleich, nur die Art der Kerne ändert sich.",
+                "Die Anzahl der Kerne verdoppelt sich bei jedem Zerfall.",
+                "Die Kerne lösen sich vollständig in Energie auf."
+            ],
+            answer: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackText = document.getElementById('feedback-text');
+    const progressFill = document.getElementById('progress-fill');
+    const questionView = document.getElementById('question-view');
+    const summaryView = document.getElementById('summary-view');
+    const summaryBody = document.getElementById('summary-body');
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = '';
+        feedbackText.textContent = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        const progress = (currentQuestionIndex / questions.length) * 100;
+        progressFill.style.width = `${progress}%`;
+    }
+
+    function checkAnswer(selectedIndex, clickedBtn) {
+        const q = questions[currentQuestionIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === q.answer) {
+            clickedBtn.classList.add('correct');
+            feedbackText.textContent = "Korrekt! Weiter geht's...";
+            feedbackText.style.color = "var(--success-color)";
+            
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showSummary();
+                }
+            }, 800);
+        } else {
+            clickedBtn.classList.add('wrong');
+            feedbackText.textContent = "Falsch. Prüfe die physikalischen Fakten!";
+            feedbackText.style.color = "var(--error-color)";
+            
+            setTimeout(() => {
+                clickedBtn.classList.remove('wrong');
+            }, 500);
+        }
+    }
+
+    function showSummary() {
+        progressFill.style.width = `100%`;
+        questionView.style.display = 'none';
+        summaryView.style.display = 'block';
+        document.getElementById('quiz-container').style.height = 'auto';
+        document.getElementById('quiz-container').style.maxHeight = 'none';
+        
+        questions.forEach((q, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${q.question}</td>
+                <td style="color: var(--success-color); font-weight: bold;">${q.options[q.answer]}</td>
+            `;
+            summaryBody.appendChild(row);
+        });
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
